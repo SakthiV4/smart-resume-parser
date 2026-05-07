@@ -344,7 +344,7 @@ def extract_name(nlp_text, matcher):
     '''
     pattern = [cs.NAME_PATTERN]
 
-    matcher.add('NAME', None, *pattern)
+    matcher.add('NAME', pattern)
 
     matches = matcher(nlp_text)
 
@@ -494,3 +494,73 @@ def extract_experience(resume_text):
         if x and 'experience' in x.lower()
     ]
     return x
+
+
+# ── Fallback extractors (spaCy 3.x compatibility) ──────────────────────
+
+def extract_designations_from_experience(text):
+    '''
+    Fallback: extract job designations from raw resume text.
+    All-caps lines (3+ chars, no digits) are treated as job titles.
+
+    :param text: raw resume text
+    :return: list of designation strings
+    '''
+    designations = []
+    for line in text.split('\n'):
+        line = line.strip()
+        # Must be mostly uppercase, at least 3 chars, contain letters
+        if (len(line) >= 3
+                and line == line.upper()
+                and any(c.isalpha() for c in line)
+                and not re.search(r'\d{4}', line)   # skip date lines
+                and not line.startswith('•')
+                and not line.startswith('�')):
+            designations.append(line)
+    # deduplicate while preserving order
+    seen = set()
+    result = []
+    for d in designations:
+        if d not in seen:
+            seen.add(d)
+            result.append(d)
+    return result or None
+
+
+def extract_companies_from_experience(text):
+    '''
+    Fallback: extract company names from raw resume text.
+    Short title-cased lines (2–40 chars) that appear just before
+    an all-caps designation line are treated as company names.
+
+    :param text: raw resume text
+    :return: list of company name strings
+    '''
+    lines = [l.strip() for l in text.split('\n')]
+    companies = []
+    for i, line in enumerate(lines):
+        if len(line) < 2 or len(line) > 40:
+            continue
+        if re.search(r'\d{4}', line):   # skip date lines
+            continue
+        if line.startswith('•') or line.startswith('�'):
+            continue
+        if line == line.upper():        # this is a designation, not a company
+            continue
+        # Check if the NEXT non-empty line looks like a designation (all-caps)
+        for j in range(i + 1, min(i + 3, len(lines))):
+            next_line = lines[j].strip()
+            if (next_line
+                    and next_line == next_line.upper()
+                    and any(c.isalpha() for c in next_line)
+                    and not re.search(r'\d{4}', next_line)):
+                companies.append(line)
+                break
+    # deduplicate while preserving order
+    seen = set()
+    result = []
+    for c in companies:
+        if c not in seen:
+            seen.add(c)
+            result.append(c)
+    return result or None

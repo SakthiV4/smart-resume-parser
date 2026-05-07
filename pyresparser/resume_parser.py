@@ -18,7 +18,17 @@ class ResumeParser(object):
         custom_regex=None
     ):
         nlp = spacy.load('en_core_web_sm')
-        custom_nlp = spacy.load(os.path.dirname(os.path.abspath(__file__)))
+        try:
+            custom_nlp = spacy.load(os.path.dirname(os.path.abspath(__file__)))
+        except Exception:
+            # The bundled NER model is spaCy 2.x format; fall back to en_core_web_sm
+            import warnings
+            warnings.warn(
+                "Custom NER model (spaCy 2.x format) could not be loaded with spaCy 3.x. "
+                "Falling back to en_core_web_sm. Name/Degree/Designation extraction may be limited.",
+                UserWarning
+            )
+            custom_nlp = nlp
         self.__skills_file = skills_file
         self.__custom_regex = custom_regex
         self.__matcher = Matcher(nlp.vocab)
@@ -94,17 +104,25 @@ class ResumeParser(object):
         except KeyError:
             pass
 
-        # extract designation
+        # extract designation — fallback: all-caps lines in experience = job titles
         try:
             self.__details['designation'] = cust_ent['Designation']
         except KeyError:
             pass
+        if not self.__details['designation']:
+            self.__details['designation'] = utils.extract_designations_from_experience(
+                self.__text_raw
+            )
 
-        # extract company names
+        # extract company names — fallback: title-case non-date lines before job titles
         try:
             self.__details['company_names'] = cust_ent['Companies worked at']
         except KeyError:
             pass
+        if not self.__details['company_names']:
+            self.__details['company_names'] = utils.extract_companies_from_experience(
+                self.__text_raw
+            )
 
         try:
             self.__details['experience'] = entities['experience']

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>pyresparser – AI Resume Parser</title>
+  <meta name="description" content="AI-powered resume parser that extracts name, email, skills, experience and more from PDF and DOCX files." />
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/css/style.css?v=3"/>
+</head>
+<body>
+
+<!-- ─── HEADER ─────────────────────────────────────────── -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">⚡</span>
+      <span class="logo-text">pyresparser</span>
+      <span class="logo-badge">AI</span>
+    </div>
+    <nav class="header-nav">
+      <a href="#upload-section" class="nav-link">Parse</a>
+      <a href="#rank-section" class="nav-link">Rank</a>
+      <a href="#results-section" class="nav-link">Results</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ─── HERO ───────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-chip">🤖 Powered by spaCy &amp; NLTK NLP</div>
+    <h1 class="hero-title">Parse Resumes<br/><span class="gradient-text">Intelligently</span></h1>
+    <p class="hero-subtitle">
+      Upload PDF or DOCX resumes. Extract name, email, skills, experience &amp; more — instantly.
+    </p>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num" id="stat-parsed">0</span><span class="stat-label">Parsed</span></div>
+      <div class="stat-div"></div>
+      <div class="stat"><span class="stat-num">9</span><span class="stat-label">Fields</span></div>
+      <div class="stat-div"></div>
+      <div class="stat"><span class="stat-num">2</span><span class="stat-label">Formats</span></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="floating-card card-1">
+      <div class="fc-icon">👤</div>
+      <div class="fc-text"><strong>Name</strong><span>Aryan S</span></div>
+    </div>
+    <div class="floating-card card-2">
+      <div class="fc-icon">🛠️</div>
+      <div class="fc-text"><strong>Skills</strong><span>Python, Django, ML</span></div>
+    </div>
+    <div class="floating-card card-3">
+      <div class="fc-icon">📅</div>
+      <div class="fc-text"><strong>Experience</strong><span>8.3 months</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── UPLOAD SECTION ─────────────────────────────────── -->
+<section class="section" id="upload-section">
+  <div class="container">
+    <div class="section-header">
+      <h2>Upload Resumes</h2>
+      <p>Drag &amp; drop or click to select PDF / DOCX files (up to 16 MB each)</p>
+    </div>
+
+    <div class="upload-area" id="drop-zone">
+      <div class="upload-icon">📄</div>
+      <p class="upload-title">Drop your resumes here</p>
+      <p class="upload-sub">PDF and DOCX files supported</p>
+      <label class="btn btn-primary" for="file-input" id="browse-btn">Browse Files</label>
+      <input type="file" id="file-input" multiple accept=".pdf,.docx" style="display:none"/>
+    </div>
+
+    <!-- File queue -->
+    <div class="file-queue" id="file-queue" style="display:none">
+      <div class="queue-header">
+        <span id="queue-count">0 files selected</span>
+        <button class="btn btn-ghost btn-sm" id="clear-queue-btn">Clear</button>
+      </div>
+      <div id="file-list"></div>
+      <div class="queue-actions">
+        <button class="btn btn-primary btn-lg" id="parse-btn">
+          <span class="btn-icon">⚡</span> Parse Resumes
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-wrap" id="progress-wrap" style="display:none">
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" id="progress-bar"></div>
+      </div>
+      <p class="progress-label" id="progress-label">Parsing...</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── RESULTS SECTION ────────────────────────────────── -->
+<section class="section alt-bg" id="results-section" style="display:none">
+  <div class="container">
+    <div class="section-header">
+      <h2>Parsed Results</h2>
+      <div class="results-actions">
+        <button class="btn btn-ghost btn-sm" id="export-btn">⬇ Export CSV</button>
+        <button class="btn btn-ghost btn-sm" id="clear-results-btn">🗑 Clear All</button>
+      </div>
+    </div>
+    <div class="cards-grid" id="results-grid"></div>
+  </div>
+</section>
+
+<!-- ─── RANK SECTION ───────────────────────────────────── -->
+<section class="section" id="rank-section" style="display:none">
+  <div class="container">
+    <div class="section-header">
+      <h2>Rank Candidates</h2>
+      <p>Paste a job description below to match and score your parsed candidates</p>
+    </div>
+    <div class="rank-layout">
+      <div class="rank-input-panel">
+        <label class="field-label">Job Description</label>
+        <textarea id="job-desc" class="job-desc-textarea"
+          placeholder="Paste the job description here — e.g. 'We are looking for a Python developer with experience in Django, REST APIs, PostgreSQL and AWS...'"></textarea>
+        <button class="btn btn-primary btn-lg" id="rank-btn">
+          <span class="btn-icon">🏆</span> Rank Candidates
+        </button>
+      </div>
+      <div class="rank-results-panel" id="rank-results-panel" style="display:none">
+        <div class="job-skills-wrap" id="job-skills-wrap"></div>
+        <div id="rank-list"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TOAST ──────────────────────────────────────────── -->
+<div class="toast" id="toast"></div>
+
+<!-- ─── MODAL: Resume Detail ───────────────────────────── -->
+<div class="modal-overlay" id="modal-overlay" style="display:none">
+  <div class="modal" id="modal">
+    <button class="modal-close" id="modal-close">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script src="/static/js/app.js?v=3"></script>
+</body>
+</html>
