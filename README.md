@@ -1,151 +1,166 @@
-# pyresparser
+# 🧠 Smart Resume Parser
 
-```
-A simple resume parser used for extracting information from resumes
-```
+> AI-powered resume parser built with Flask, spaCy & NLTK — extracts skills, experience & job roles, and ranks candidates against job descriptions.
 
-Built with ❤︎ and :coffee: by  [Omkar Pathak](https://github.com/OmkarPathak)
+![Python](https://img.shields.io/badge/Python-3.11-blue?style=flat-square&logo=python)
+![Flask](https://img.shields.io/badge/Flask-3.x-black?style=flat-square&logo=flask)
+![spaCy](https://img.shields.io/badge/spaCy-3.x-09A3D5?style=flat-square)
+![License](https://img.shields.io/badge/License-GPL--3.0-green?style=flat-square)
 
 ---
 
-[![GitHub stars](https://img.shields.io/github/stars/OmkarPathak/pyresparser.svg)](https://github.com/OmkarPathak/pyresparser/stargazers)
-[![PyPI](https://img.shields.io/pypi/v/pyresparser.svg)](https://pypi.org/project/pyresparser/)
-[![Downloads](https://pepy.tech/badge/pyresparser)](https://pepy.tech/project/pyresparser)
-[![GitHub](https://img.shields.io/github/license/omkarpathak/pyresparser.svg)](https://github.com/OmkarPathak/pyresparser/blob/master/LICENSE) ![PyPI - Python Version](https://img.shields.io/pypi/pyversions/Django.svg) [![Say Thanks!](https://img.shields.io/badge/Say%20Thanks-:D-1EAEDB.svg)](https://saythanks.io/to/omkarpathak27@gmail.com)
-[![Build Status](https://travis-ci.com/OmkarPathak/pyresparser.svg?branch=master)](https://travis-ci.com/OmkarPathak/pyresparser)
-[![codecov](https://codecov.io/gh/OmkarPathak/pyresparser/branch/master/graph/badge.svg)](https://codecov.io/gh/OmkarPathak/pyresparser)
+## ✨ Features
 
-# Features
+- 📄 **Parse Resumes** — Upload PDF or DOCX files and extract structured data instantly
+- 🛠️ **Skill Extraction** — Matches skills against a curated skills database using NLP
+- 👤 **Entity Extraction** — Name, email, phone, college, degree, designation, company names
+- ⏱️ **Experience Calculation** — Automatically calculates total months of experience
+- 🏆 **Candidate Ranking** — Rank multiple candidates against a job description by skill match %
+- ⬇️ **CSV Export** — Download all parsed results as a structured CSV file
+- 🌙 **Modern Web UI** — Dark glassmorphism design with drag & drop file upload
 
-- Extract name
-- Extract email
-- Extract mobile numbers
-- Extract skills
-- Extract total experience
-- Extract college name
-- Extract degree
-- Extract designation
-- Extract company names
+---
 
-# Installation
+## 🚀 Getting Started
 
-- You can install this package using
+### 1. Clone the repository
 
 ```bash
-pip install pyresparser
+git clone https://github.com/SakthiV4/smart-resume-parser.git
+cd smart-resume-parser
 ```
 
-- For NLP operations we use spacy and nltk. Install them using below commands:
+### 2. Install dependencies
 
 ```bash
-# spaCy
+pip install pyresparser spacy nltk pdfminer.six docx2txt flask pandas
+```
+
+### 3. Download NLP models
+
+```bash
+# spaCy English model
 python -m spacy download en_core_web_sm
 
-# nltk
-python -m nltk.downloader words
-python -m nltk.downloader stopwords
+# NLTK data
+python -c "
+import nltk
+nltk.download('punkt')
+nltk.download('stopwords')
+nltk.download('wordnet')
+nltk.download('averaged_perceptron_tagger')
+nltk.download('maxent_ne_chunker')
+nltk.download('words')
+nltk.download('punkt_tab')
+nltk.download('averaged_perceptron_tagger_eng')
+nltk.download('maxent_ne_chunker_tab')
+"
 ```
 
-# Documentation
+### 4. Run the web app
 
-Official documentation is available at: https://www.omkarpathak.in/pyresparser/
+```bash
+python webapp/app.py
+```
 
-# Supported File Formats
+### 5. Open in browser
 
-- PDF and DOCx files are supported on all Operating Systems
-- If you want to extract DOC files you can install [textract](https://textract.readthedocs.io/en/stable/installation.html) for your OS (Linux, MacOS)
-- Note: You just have to install textract (and nothing else) and doc files will get parsed easily
+```
+http://localhost:5000
+```
 
-# Usage
+---
 
-- Import it in your Python project
+## 📁 Project Structure
+
+```
+smart-resume-parser/
+│
+├── pyresparser/              # Core NLP parser (spaCy 3.x compatible)
+│   ├── resume_parser.py      # Main ResumeParser class
+│   ├── utils.py              # NLP utility functions + fallback extractors
+│   ├── skills.csv            # Skills database
+│   └── constants.py          # Regex patterns & constants
+│
+├── webapp/                   # Flask web application
+│   ├── app.py                # Flask backend (parse, rank, export APIs)
+│   ├── templates/
+│   │   └── index.html        # Main UI page
+│   ├── static/
+│   │   ├── css/style.css     # Dark glassmorphism design
+│   │   └── js/app.js         # Frontend logic (drag-drop, cards, ranking)
+│   └── uploads/              # Uploaded resume storage
+│
+├── requirements.txt          # Python dependencies
+└── README.md
+```
+
+---
+
+## 🔌 API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `POST` | `/api/parse` | Upload and parse resume files |
+| `POST` | `/api/rank` | Rank candidates against a job description |
+| `POST` | `/api/export` | Export parsed results as CSV |
+| `POST` | `/api/clear` | Clear all parsed results |
+
+---
+
+## 📊 Extracted Fields
+
+| Field | Description |
+|-------|-------------|
+| `name` | Candidate full name |
+| `email` | Email address |
+| `mobile_number` | Phone number |
+| `skills` | List of matched skills |
+| `designation` | Job titles / roles |
+| `company_names` | Companies worked at |
+| `college_name` | Educational institution |
+| `degree` | Degree obtained |
+| `total_experience` | Total experience in months |
+| `no_of_pages` | Number of resume pages |
+
+---
+
+## 🧩 Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Backend | Python, Flask |
+| NLP | spaCy 3.x, NLTK |
+| PDF Parsing | pdfminer.six |
+| DOCX Parsing | docx2txt |
+| Data | pandas |
+| Frontend | HTML, CSS, Vanilla JS |
+
+---
+
+## ⚙️ Usage via Python (without web UI)
 
 ```python
 from pyresparser import ResumeParser
-data = ResumeParser('/path/to/resume/file').get_extracted_data()
+
+data = ResumeParser('path/to/resume.pdf').get_extracted_data()
+print(data)
 ```
 
-# CLI
+---
 
-For running the resume extractor you can also use the `cli` provided
+## 📝 License
 
-```bash
-usage: pyresparser [-h] [-f FILE] [-d DIRECTORY] [-r REMOTEFILE]
-                   [-re CUSTOM_REGEX] [-sf SKILLSFILE] [-e EXPORT_FORMAT]
+This project is licensed under the **GPL-3.0 License** — see the [LICENSE](LICENSE) file for details.
 
-optional arguments:
-  -h, --help            show this help message and exit
-  -f FILE, --file FILE  resume file to be extracted
-  -d DIRECTORY, --directory DIRECTORY
-                        directory containing all the resumes to be extracted
-  -r REMOTEFILE, --remotefile REMOTEFILE
-                        remote path for resume file to be extracted
-  -re CUSTOM_REGEX, --custom-regex CUSTOM_REGEX
-                        custom regex for parsing mobile numbers
-  -sf SKILLSFILE, --skillsfile SKILLSFILE
-                        custom skills CSV file against which skills are
-                        searched for
-  -e EXPORT_FORMAT, --export-format EXPORT_FORMAT
-                        the information export format (json)
-```
+---
 
-# Notes:
+## 🙌 Acknowledgements
 
-- If you are running the app on windows, then you can only extract .docs and .pdf files
+- Original [pyresparser](https://github.com/OmkarPathak/pyresparser) by Omkar Pathak
+- [spaCy](https://spacy.io/) for NLP
+- [NLTK](https://www.nltk.org/) for text processing
 
-# Result
+---
 
-The module would return a list of dictionary objects with result as follows:
-
-```
-[
-  {
-    'college_name': ['Marathwada Mitra Mandal’s College of Engineering'],
-    'company_names': None,
-    'degree': ['B.E. IN COMPUTER ENGINEERING'],
-    'designation': ['Manager',
-                    'TECHNICAL CONTENT WRITER',
-                    'DATA ENGINEER'],
-    'email': 'omkarpathak27@gmail.com',
-    'mobile_number': '8087996634',
-    'name': 'Omkar Pathak',
-    'no_of_pages': 3,
-    'skills': ['Operating systems',
-              'Linux',
-              'Github',
-              'Testing',
-              'Content',
-              'Automation',
-              'Python',
-              'Css',
-              'Website',
-              'Django',
-              'Opencv',
-              'Programming',
-              'C',
-              ...],
-    'total_experience': 1.83
-  }
-]
-```
-
-# References that helped me get here
-
-- Some of the core concepts behind the algorithm have been taken from [https://github.com/divapriya/Language_Processing](https://github.com/divapriya/Language_Processing) which has been summed up in this blog [https://medium.com/@divalicious.priya/information-extraction-from-cv-acec216c3f48](https://medium.com/@divalicious.priya/information-extraction-from-cv-acec216c3f48). Thanks to Priya for sharing this concept
-
-- [https://www.kaggle.com/nirant/hitchhiker-s-guide-to-nlp-in-spacy](https://www.kaggle.com/nirant/hitchhiker-s-guide-to-nlp-in-spacy)
-
-- [https://www.analyticsvidhya.com/blog/2017/04/natural-language-processing-made-easy-using-spacy-%E2%80%8Bin-python/](https://www.analyticsvidhya.com/blog/2017/04/natural-language-processing-made-easy-using-spacy-%E2%80%8Bin-python/)
-
-- **Special thanks** to dataturks for their [annotated dataset](https://dataturks.com/blog/named-entity-recognition-in-resumes.php)
-
-# Donation
-
-If you have found my softwares to be of any use to you, do consider helping me pay my internet bills. This would encourage me to create many such softwares :smile:
-
-| PayPal | <a href="https://paypal.me/omkarpathak27" target="_blank"><img src="https://www.paypalobjects.com/webstatic/mktg/logo/AM_mc_vs_dc_ae.jpg" alt="Donate via PayPal!" title="Donate via PayPal!" /></a> |
-|:-------------------------------------------:|:-------------------------------------------------------------:|
-| ₹ (INR)  | <a href="https://www.instamojo.com/@omkarpathak27/" target="_blank"><img src="https://www.soldermall.com/images/pic-online-payment.jpg" alt="Donate via Instamojo" title="Donate via instamojo" /></a> |
-
-# Stargazer over time
-[![Stargazers over time](https://starchart.cc/OmkarPathak/pyresparser.svg)](https://starchart.cc/OmkarPathak/pyresparser)
+<p align="center">Made with ❤️ by <a href="https://github.com/SakthiV4">SakthiV4</a></p>
